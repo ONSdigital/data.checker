@@ -497,6 +497,23 @@ add_check_custom <- function(validator, description, outcome, type = c("error", 
   return(validator)
 }
 
+#' Add a custom check to the validator and evaluate it immediately
+#'
+#' This function allows you to add a custom check to the `Validator`object.
+#'
+#' @param validator A `Validator` object to which the custom check will be added.
+#' @param description A description of the custom check.
+#' @param condition Expression to be evaluated or logical conditions to define the custom check. Optional if outcome is set
+#'
+#' @return The updated `Validator` object with the custom check added.
+#' @export
+add_check_and_evaluate <- function(validator, description, condition) {
+  validator <- add_check(validator, description, condition = !!rlang::enquo(condition))
+  validator$agent <- validator$agent |> pointblank::interrogate(progress = FALSE)
+  validator <- log_pointblank_outcomes(validator)
+  return(validator)
+}
+
 #' Check the status of errors and warnings in the validator log
 #'
 #' This function raises errors or warnings if any checks flagged as error or warnings fail.
