@@ -20,6 +20,11 @@ Useful links:
 \author{
 \strong{Maintainer}: Analysis Standards and Pipelines Team (ONS) \email{ASAP@ons.gov.uk}
 
+Authors:
+\itemize{
+  \item Analysis Standards and Pipelines Team (ONS) \email{ASAP@ons.gov.uk}
+}
+
 Other contributors:
 \itemize{
   \item Crown Copyright [copyright holder]
