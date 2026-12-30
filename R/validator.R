@@ -108,10 +108,10 @@ new_validator <- function(data, schema, backseries = NULL, name = deparse(substi
     validator <- list("schema" = schema)
   }
 
-  if ("data.frame" %in% class(data)) {
+  if ("data.frame" %in% class(data) | "tbl_spark" %in% class(data)) {
     validator$data <- data
   } else {
-    stop("Data must be a data frame.")
+    stop("Data must be a data frame or a Spark table (tbl_spark).")
   }
 
   if ("backseries" %in% names(validator$schema)) {

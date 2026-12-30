@@ -9,7 +9,6 @@ Description: Validates data frames against a defined schema. Produces a report o
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Depends: R (>= 4.1.0)
 Imports: 
     dplyr,
@@ -28,10 +27,12 @@ Imports:
     tidyselect,
     tidyr,
     stringr,
-    hms
+    hms,
+    sparklyr
 Suggests: 
     rmarkdown,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 URL: https://onsdigital.github.io/data.checker/
+Config/roxygen2/version: 8.1.2
