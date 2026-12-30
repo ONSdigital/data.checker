@@ -95,7 +95,7 @@ z_score <- function(x) {
 #'
 #' @export
 check_column_contents <- function(validator) {
-  for (i in names(validator$data)) {
+  for (i in colnames(validator$data)) {
     if (i %in% names(validator$schema$columns)) {
       validator <- run_checks(validator, i)
     }
@@ -302,6 +302,12 @@ run_checks <- function(validator, i_col) {
   return(validator)
 }
 
+interrogate_and_log <- function(validator){
+  validator$agent <- validator$agent |> pointblank::interrogate(progress = FALSE)
+
+  validator <- log_pointblank_outcomes(validator)
+  return(validator)
+}
 
 
 #' Check Column Names against schema
@@ -350,7 +356,7 @@ check_colnames <- function(validator) {
   )
 
   # Extract unexpected columns
-  unexpected_columns <- setdiff(names(validator$data), names(validator$schema$columns))
+  unexpected_columns <- setdiff(colnames(validator$data), names(validator$schema$columns))
   unexpected_columns <- paste0("^(", paste(unexpected_columns, collapse = "|"), ")$")
 
   # Check that there are no expected columns
@@ -364,7 +370,7 @@ check_colnames <- function(validator) {
 
   # Remove optional columns from schema if they do not exist in the data
   optional_columns <- names(validator$schema$columns)[sapply(validator$schema$columns, function(x) x$optional)]
-  remove_cols <- setdiff(optional_columns, names(validator$data))
+  remove_cols <- setdiff(optional_columns, colnames(validator$data))
   validator$schema$columns <- validator$schema$columns[!names(validator$schema$columns) %in% remove_cols]
   validator <- add_qa_entry(validator,
                             description = "Removed schema information for optional columns that aren't in the data",
@@ -397,7 +403,12 @@ check_types <- function(validator) {
     label = "Correct column types",
     fn = function(x) {
       sapply(names(schema_types), function(colname) {
-        schema_types[[colname]] == typeof(x[[colname]])
+        if ("tbl_spark" %in% class(x)){
+          schema_types[[colname]] == typeof(sparklyr::sdf_read_column(x,colname))
+        }
+        else {
+          schema_types[[colname]] == typeof(x[[colname]])
+        }
       })
     }
   )
@@ -420,7 +431,7 @@ check_types <- function(validator) {
       }
     )
   }
-  
+
   if (nrow(validator$agent$validation_set) > 0) {
     validator$agent <- validator$agent |> pointblank::interrogate(progress = FALSE)
     validator <- log_pointblank_outcomes(validator)
@@ -453,9 +464,9 @@ add_check <- function(validator, description, condition) {
     validator$agent,
     label = description,
     fn = function(x) fun(df=x, exp=rlang::enquo(condition))
-  ) |> pointblank::interrogate(progress = FALSE)
+  ) #|> pointblank::interrogate(progress = FALSE)
 
-  validator <- log_pointblank_outcomes(validator)
+  #validator <- log_pointblank_outcomes(validator)
 
   return(validator)
 }
